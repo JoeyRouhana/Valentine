@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Be My Valentine 💘</title>
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    color: #fff;
+    touch-action: manipulation;
+}
+.container {
+    background: rgba(255,255,255,0.22);
+    padding: 8vw;
+    border-radius: 25px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    width: 85%;
+    max-width: 420px;
+    position: relative;
+    z-index: 2;
+}
+h1 {
+    font-size: 6vw;
+    margin-bottom: 4vw;
+    text-shadow: 2px 2px #ffb6c1;
+    line-height: 1.3;
+}
+@media (min-width: 500px) {
+    h1 { font-size: 2.2em; margin-bottom: 20px; }
+    .container { padding: 40px; }
+}
+button {
+    padding: 3vw 7vw;
+    font-size: 4.5vw;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+}
+@media (min-width: 500px) {
+    button { padding: 12px 28px; font-size: 1.2em; }
+}
+#yes { 
+    background-color: #ff4d6d; 
+    color: white; 
+    margin-right: 2vw;
+}
+#no {
+    background-color: #ffffff;
+    color: #ff4d6d;
+    position: fixed;
+    z-index: 9999;
+}
+#message {
+    display: none;
+    font-size: 4vw;
+    margin-top: 5vw;
+    line-height: 1.6;
+}
+@media (min-width: 500px) {
+    #message { font-size: 1.1em; margin-top: 25px; }
+}
+.heart, .sparkle, .star {
+    position: absolute;
+    bottom: -20px;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+.heart { color: rgba(255,0,100,0.8); }
+.sparkle { color: rgba(255,255,255,0.8); }
+.star { color: rgba(255,255,0,0.9); }
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity:1; }
+    100% { transform: translateY(-110vh) scale(1.5); opacity:0; }
+}
+#audioHint {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    z-index: 100;
+    display: none;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dona Maria 💖<br>Will you be my Valentine?</h1>
+    <button id="yes">Yes 💕</button>
+    <button id="no">No 🙃</button>
+
+    <div id="message">
+        <p>
+        I knew you'd say yes 🥰 ❤️<br><br>
+        Dona Maria, with you even the most ordinary moments feel magical.
+        You make my days brighter, my laughs louder, and my heart calmer.
+        I don't need perfect — I just need you.
+        Today, tomorrow, and every Valentine after this one 💌
+        </p>
+    </div>
+</div>
+
+<div id="audioHint">Tap anywhere on the screen first!</div>
+
+<audio id="song" preload="metadata">
+    <!-- Alex Warren - Ordinary -->
+    <source src="https://files.catbox.moe/mwuv9u.mp4" type="audio/mpeg">
+</audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const message = document.getElementById("message");
+const song = document.getElementById("song");
+const audioHint = document.getElementById("audioHint");
+
+let hasMovedOnce = false;
+let audioUnlocked = false;
+
+// Show hint on page load (especially for iOS)
+setTimeout(() => {
+    audioHint.style.display = "block";
+}, 1000);
+
+// Function to safely move "No" button
+function moveNoButton(e) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+    const padding = 30;
+    
+    const maxX = window.innerWidth - btnWidth - padding;
+    const maxY = window.innerHeight - btnHeight - padding;
+    
+    let x = Math.random() * (maxX - padding) + padding;
+    let y = Math.random() * (maxY - padding) + padding;
+    
+    x = Math.max(padding, Math.min(x, maxX));
+    y = Math.max(padding, Math.min(y, maxY));
+    
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    
+    hasMovedOnce = true;
+    return false;
+}
+
+// UNLOCK AUDIO SYSTEM - iOS requirement
+function unlockAudio() {
+    if (!audioUnlocked) {
+        audioUnlocked = true;
+        audioHint.style.display = "none";
+        
+        // Create and play a silent audio to unlock the audio system
+        const silentAudio = new Audio();
+        silentAudio.volume = 0;
+        silentAudio.play().then(() => {
+            console.log("Audio system unlocked!");
+            silentAudio.pause();
+            
+            // Now load the actual song
+            song.load();
+        }).catch(e => {
+            console.log("Silent audio failed:", e);
+        });
+    }
+}
+
+// Unlock audio on ANY interaction
+document.addEventListener('click', unlockAudio);
+document.addEventListener('touchstart', unlockAudio);
+document.addEventListener('mousedown', unlockAudio);
+
+// No button movement
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+noBtn.addEventListener("click", (e) => {
+    if (!hasMovedOnce) {
+        moveNoButton(e);
+    }
+});
+
+// Yes button - plays Alex Warren's "Ordinary"
+yesBtn.addEventListener("click", () => {
+    // Show the message immediately
+    message.style.display = "block";
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+    
+    // Remove hint if still showing
+    audioHint.style.display = "none";
+    
+    // Play the song - Alex Warren's "Ordinary"
+    song.volume = 0.7;
+    
+    // First ensure audio is unlocked
+    if (!audioUnlocked) {
+        unlockAudio();
+        
+        // Wait a moment then try to play
+        setTimeout(() => {
+            song.play().then(() => {
+                console.log("Alex Warren - Ordinary is playing!");
+            }).catch(e => {
+                console.log("Song play failed after unlock:", e);
+                showAudioHelp();
+            });
+        }, 300);
+    } else {
+        // Audio already unlocked, play immediately
+        song.play().then(() => {
+            console.log("Alex Warren - Ordinary is playing!");
+        }).catch(e => {
+            console.log("Song play failed:", e);
+            showAudioHelp();
+        });
+    }
+    
+    // Celebration animation
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            createHeart();
+            createSparkle();
+            createStar();
+        }, i * 100);
+    }
+});
+
+// Helper function to show audio help if needed
+function showAudioHelp() {
+    const helpDiv = document.createElement('div');
+    helpDiv.innerHTML = `
+        <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); display:flex; justify-content:center; align-items:center; z-index:10000;">
+            <div style="background:white; color:#333; padding:25px; border-radius:15px; max-width:80%; text-align:center;">
+                <h3 style="color:#ff4d6d;">🔊 Sound Help</h3>
+                <p>For sound to work on iPhone:</p>
+                <p>1. Make sure your phone is not on silent mode</p>
+                <p>2. Check that your volume is up</p>
+                <p>3. Refresh the page and tap anywhere first</p>
+                <button onclick="this.parentElement.parentElement.remove(); song.play().catch(e=>console.log(e));" 
+                        style="background:#ff4d6d; color:white; border:none; padding:10px 20px; border-radius:20px; margin-top:15px; font-size:16px;">
+                    Try Playing Again
+                </button>
+                <button onclick="this.parentElement.parentElement.remove();" 
+                        style="background:#ccc; color:#333; border:none; padding:10px 20px; border-radius:20px; margin-top:10px; font-size:16px;">
+                    Continue Without Sound
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(helpDiv);
+}
+
+// Floating decorations
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random()*100 + "vw";
+    heart.style.fontSize = (15 + Math.random()*20)+"px";
+    heart.style.animationDuration = (4+Math.random()*3)+"s";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),7000);
+}
+function createSparkle() {
+    const sparkle = document.createElement("div");
+    sparkle.className = "sparkle";
+    sparkle.innerHTML = "✨";
+    sparkle.style.left = Math.random()*100 + "vw";
+    sparkle.style.fontSize = (10+Math.random()*15)+"px";
+    sparkle.style.animationDuration = (5+Math.random()*3)+"s";
+    document.body.appendChild(sparkle);
+    setTimeout(()=>sparkle.remove(),7000);
+}
+function createStar() {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.innerHTML = "⭐";
+    star.style.left = Math.random()*100 + "vw";
+    star.style.fontSize = (12+Math.random()*15)+"px";
+    star.style.animationDuration = (6+Math.random()*3)+"s";
+    document.body.appendChild(star);
+    setTimeout(()=>star.remove(),7000);
+}
+
+// Start floating decorations
+setInterval(createHeart, 400);
+setInterval(createSparkle, 600);
+setInterval(createStar, 800);
+</script>
+
+</body>
+</html>
